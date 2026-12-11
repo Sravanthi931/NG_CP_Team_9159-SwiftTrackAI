@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Track shipment | SwiftTrack AI')}"></head>
+<body class="tracking-background">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="page-shell tracking-page">
+    <div class="page-title compact">
+        <div><p class="eyebrow">SHIPMENT TRACKING</p><h1>Track the journey.</h1></div>
+        <form class="track-form inline" action="/track" method="get">
+            <input name="number" th:value="${param.number}" placeholder="Tracking number" required>
+            <button class="btn btn-dark">Search <span>→</span></button>
+        </form>
+    </div>
+    <div th:if="${parcel == null}" class="empty-state">
+        <span>⌁</span><h2>Enter a tracking number to begin.</h2>
+        <p>Shipment locations are updated manually by operations; this page does not use GPS tracking.</p>
+    </div>
+    <div th:if="${parcel != null}" class="tracking-layout" th:attr="data-public-tracking=${parcel.trackingNumber}">
+        <section class="tracking-main">
+            <div class="tracking-top">
+                <div>
+                    <p class="eyebrow">CURRENT STATUS</p>
+                    <h2 data-shipment-status th:text="${#strings.replace(parcel.status.name(),'_',' ')}">IN TRANSIT</h2>
+                    <p data-shipment-location th:text="${parcel.currentLocation}">Current location</p>
+                    <p class="delay-message" data-delay-reason th:if="${parcel.delayReason}" th:text="${'Delay reason: ' + parcel.delayReason}"></p>
+                </div>
+                <div class="risk"><small>DELIVERY RISK ESTIMATE</small><strong data-delivery-risk th:text="${risk}">LOW RISK</strong></div>
+            </div>
+            <div class="route-visual">
+                <p class="route-error" th:if="${routeError}" th:text="${routeError}"></p>
+                <div class="route-stops" data-route-stops
+                     th:if="${routeCheckpoints != null && routeCheckpoints.size() == 6}">
+                    <div class="route-line">
+                        <span class="route-progress" data-route-progress
+                              th:style="'width:' + (${currentCheckpointIndex < 0 ? 0 : (currentCheckpointIndex + 1) * 100.0 / 7}) + '%'"></span>
+                    </div>
+                    <span class="route-stop route-origin"
+                          th:classappend="${currentCheckpointIndex < 0} ? ' is-current' : ' is-complete'"
+                          data-route-origin>
+                        <i></i><small>Origin</small>
+                        <b th:text="${parcel.senderCity ?: 'Pickup'}">Pickup</b>
+                    </span>
+                    <span class="route-stop route-checkpoint"
+                          th:each="checkpoint, stat : ${routeCheckpoints}"
+                          th:classappend="${stat.index < currentCheckpointIndex} ? ' is-complete' : (${stat.index == currentCheckpointIndex} ? ' is-current' : ' is-upcoming')"
+                          th:attr="data-route-checkpoint=${stat.index}">
+                        <i></i><small>Checkpoint <span th:text="${stat.count}">1</span></small>
+                        <b th:text="${checkpoint}">Route checkpoint</b>
+                    </span>
+                    <span class="route-stop route-destination is-upcoming" data-route-destination>
+                        <i></i><small>Destination</small>
+                        <b th:text="${parcel.receiverCity ?: 'Delivery'}">Delivery</b>
+                    </span>
+                </div>
+                <div class="route-stops route-fallback" data-route-stops
+                     th:unless="${routeCheckpoints != null && routeCheckpoints.size() == 6}"
+                     aria-label="Shipment route">
+                    <div class="route-line"><span class="route-progress" style="width:50%"></span></div>
+                    <span class="route-stop route-origin is-complete" data-route-origin>
+                        <i></i><small>Origin</small>
+                        <b th:text="${parcel.senderCity ?: 'Origin'}">Origin</b>
+                    </span>
+                    <span class="route-stop is-current" data-route-current>
+                        <i></i><small>Current location</small>
+                        <b th:text="${parcel.currentLocation ?: 'In transit'}">In transit</b>
+                    </span>
+                    <span class="route-stop route-destination is-upcoming" data-route-destination>
+                        <i></i><small>Destination</small>
+                        <b th:text="${parcel.receiverCity ?: 'Destination'}">Destination</b>
+                    </span>
+                </div>
+            </div>
+            <div class="tracking-timeline-head">
+                <h3>Recorded shipment history</h3>
+                <small>Only saved shipment events are shown.</small>
+            </div>
+            <div class="timeline" data-tracking-timeline>
+                <div th:each="event, stat : ${events}" th:classappend="${stat.last} ? ' is-current' : ''">
+                    <span class="timeline-dot"></span>
+                    <div>
+                        <b th:text="${#strings.replace(event.status.name(),'_',' ')}">BOOKING CONFIRMED</b>
+                        <p th:text="${event.description}">Shipment booked</p>
+                        <p class="delay-message" th:if="${event.delayReason}" th:text="${'Delay reason: ' + event.delayReason}"></p>
+                        <small th:text="${event.location + ' · ' + #temporals.format(event.timestamp,'dd MMM yyyy, HH:mm')}">Booking center</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <aside class="tracking-side">
+            <p class="eyebrow">DELIVERY INFORMATION</p>
+            <h3 th:text="${parcel.trackingNumber}">ST-XXXXXXXX</h3>
+            <dl>
+                <dt>Estimated delivery date</dt>
+                <dd data-shipment-date th:text="${parcel.expectedDelivery ?: 'Not yet scheduled'}">Not yet scheduled</dd>
+                <dt>Estimated delivery time window</dt>
+                <dd data-shipment-window th:text="${parcel.estimatedDeliveryStart != null ? #temporals.format(parcel.estimatedDeliveryStart,'HH:mm') + ' – ' + #temporals.format(parcel.estimatedDeliveryEnd,'HH:mm') : 'Not yet scheduled'}">Not yet scheduled</dd>
+                <dt>Last updated</dt>
+                <dd data-shipment-updated th:text="${#temporals.format(parcel.lastUpdated,'dd MMM yyyy, HH:mm')}">—</dd>
+                <dt>Service</dt><dd th:text="${parcel.deliveryType}">STANDARD</dd>
+                <dt>Contents</dt><dd th:text="${parcel.description}">Parcel</dd>
+                <dt>Sender</dt><dd th:text="${parcel.senderName}">Sender</dd>
+                <dt>Sender phone</dt><dd th:text="${parcel.senderPhone}">Sender phone</dd>
+                <dt>Receiver</dt><dd th:text="${parcel.receiverName}">Receiver</dd>
+                <dt>Receiver phone</dt><dd th:text="${parcel.receiverPhone}">Receiver phone</dd>
+            </dl>
+            <div class="demo-note"><b>Estimated schedule</b><p>Delivery dates and time windows are estimates. Updates are entered by operations; no live GPS is used.</p></div>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js"></script>
+</body>
+</html>

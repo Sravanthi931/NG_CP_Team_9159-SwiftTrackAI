@@ -1,0 +1,547 @@
+.scene {
+  isolation: isolate;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+}
+
+.scene.reveal {
+  transform: translate3d(var(--px, 0px), calc(15px + var(--py, 0px)), 0);
+}
+
+.scene.reveal.visible {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+}
+
+.delivery-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: delivery-float 6s ease-in-out infinite;
+}
+
+.delivery-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #10213b24 0%, transparent 35%, transparent 58%, #10213b9c 100%);
+  pointer-events: none;
+}
+
+.delivery-status {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border: 1px solid #ffffff99;
+  border-radius: 30px;
+  background: #ffffffed;
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  box-shadow: 0 8px 24px #17243f24;
+}
+
+.delivery-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #20b26b;
+  box-shadow: 0 0 0 4px #20b26b26;
+  animation: status-pulse 1.8s ease-out infinite;
+}
+
+.delivery-card {
+  position: absolute;
+  right: 20px;
+  bottom: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 220px;
+  padding: 14px 16px;
+  border: 1px solid #ffffff9c;
+  border-radius: 12px;
+  background: #ffffffed;
+  color: var(--navy);
+  box-shadow: 0 12px 30px #17243f24;
+  animation: card-float 4s ease-in-out infinite;
+}
+
+.delivery-card strong,
+.delivery-card small {
+  display: block;
+}
+
+.delivery-card strong {
+  font: 600 14px 'Space Grotesk', sans-serif;
+}
+
+.delivery-card small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.delivery-card b {
+  color: #16834f;
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.delivery-route {
+  position: absolute;
+  right: 22px;
+  bottom: 71px;
+  left: 22px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ffffff91;
+}
+
+.delivery-route span {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--orange);
+  animation: route-progress 3s ease-in-out infinite alternate;
+}
+
+.delivery-caption {
+  position: absolute;
+  bottom: 22px;
+  left: 23px;
+  display: grid;
+  gap: 4px;
+  color: white;
+  text-shadow: 0 1px 8px #101c3680;
+}
+
+.delivery-caption span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.delivery-caption strong {
+  font: 600 16px 'Space Grotesk', sans-serif;
+}
+
+@keyframes delivery-float {
+  50% { transform: scale(1.025) translateY(-3px); }
+}
+
+@keyframes card-float {
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes status-pulse {
+  50% { box-shadow: 0 0 0 7px #20b26b0d; }
+}
+
+@keyframes route-progress {
+  to { width: 78%; }
+}
+
+@media (max-width: 520px) {
+  .delivery-status {
+    top: 14px;
+    left: 14px;
+    padding: 9px 11px;
+    font-size: 9px;
+  }
+
+  .delivery-card {
+    right: 14px;
+    bottom: 78px;
+    min-width: 190px;
+    padding: 11px 12px;
+  }
+
+  .delivery-route {
+    right: 14px;
+    bottom: 64px;
+    left: 14px;
+  }
+
+  .delivery-caption {
+    bottom: 16px;
+    left: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delivery-image,
+  .delivery-card,
+  .delivery-status i,
+  .delivery-route span {
+    animation: none;
+  }
+}
+
+.home-page {
+  --ink: #f4f8fc;
+  --muted: #d7e3ef;
+  --paper: #0c1e34;
+  color: #f4f8fc;
+  background-color: #0c1e34;
+  background-image:
+    linear-gradient(110deg, #08182bd9 0%, #08182bad 52%, #08182b73 100%),
+    url("/images/swifttrack-courier-ride.png");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.login-page,
+.tracking-background {
+  min-height: 100vh;
+  background-color: #0c1e34;
+  background-image:
+    linear-gradient(110deg, #08182bd9 0%, #08182bad 52%, #08182b73 100%),
+    url("/images/swifttrack-courier-ride.png");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.login-page .nav,
+.tracking-background .nav {
+  border-color: transparent;
+  background: transparent;
+}
+
+.login-page .nav a,
+.tracking-background .nav a {
+  color: #f7fbff;
+  text-shadow: 0 2px 8px #061426b3;
+}
+
+.login-page .nav .brand,
+.tracking-background .nav .brand {
+  color: #f7fbff;
+}
+
+.login-page .auth-art {
+  color: #f7fbff;
+  text-shadow: 0 3px 20px #061426c9;
+}
+
+.login-page .auth-art h1 {
+  color: #f7fbff;
+}
+
+.login-page .auth-art .eyebrow {
+  color: #9de8ff;
+}
+
+.login-page .auth-art > p:last-child {
+  color: #e0eaf4;
+}
+
+.home-page .nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  justify-content: flex-start;
+  gap: clamp(10px, 1.5vw, 22px);
+  height: 82px;
+  padding: 0 clamp(18px, 4vw, 58px);
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.home-page .nav a {
+  color: #f7fbff;
+}
+
+.home-page .nav .brand {
+  flex-shrink: 0;
+  margin-right: auto;
+  color: #f7fbff;
+  white-space: nowrap;
+}
+
+.home-page .nav .brand-mark {
+  background: #f7fbff;
+  color: #142a43;
+}
+
+.home-page .nav-links {
+  display: flex;
+  flex-shrink: 0;
+  gap: clamp(10px, 1.5vw, 22px);
+}
+
+.home-page .nav-links a,
+.home-page .nav-cta > a:not(.btn) {
+  color: #f7fbff;
+  font-size: clamp(11px, .95vw, 13px);
+  font-weight: 600;
+  text-shadow: 0 2px 8px #061426b3;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.home-page .nav-cta {
+  flex-shrink: 0;
+  gap: clamp(10px, 1.5vw, 22px);
+}
+
+.home-page .nav-links a,
+.home-page .nav-cta > a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #bfe7ff40;
+  border-radius: 999px;
+  background: #8bcdf21c;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.home-page .nav-links a:hover,
+.home-page .nav-cta > a:not(.btn):hover {
+  border-color: #d7f1ff85;
+  background: #8bcdf236;
+  box-shadow: 0 5px 16px #06142640;
+  transform: translateY(-1px);
+}
+
+.home-page .nav-links a:focus-visible,
+.home-page .nav-cta > a:not(.btn):focus-visible {
+  outline: 2px solid #ffb56b;
+  outline-offset: 3px;
+}
+
+.home-page .hero {
+  position: relative;
+  padding-top: calc(82px + 8vw);
+}
+
+.home-page .hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.home-page .hero h1 {
+  color: #f7fbff;
+  text-shadow: 0 3px 20px #061426c9, 0 1px 2px #061426;
+}
+
+.home-page .hero h1 em,
+.home-page .section h2 em,
+.home-page .insight h2 em {
+  color: #ffb56b;
+  text-shadow: 0 3px 16px #08182bcc;
+}
+
+.home-page .eyebrow {
+  color: #9de8ff;
+  text-shadow: 0 2px 10px #061426d9;
+}
+
+.home-page .lede,
+.home-page .section-heading > p,
+.home-page .steps p,
+.home-page .insight-card > p,
+.home-page .metric p {
+  color: #e0eaf4;
+  text-shadow: 0 2px 10px #061426b3;
+}
+
+.home-page .track-band,
+.home-page .insight {
+  background-color: #10233be0;
+  background-image: linear-gradient(115deg, #10233be0, #173653c9);
+}
+
+.home-page .track-band h2,
+.home-page .insight h2 {
+  color: #f7fbff;
+  text-shadow: 0 2px 16px #061426b3;
+}
+
+.home-page .track-band .eyebrow,
+.home-page .insight .eyebrow {
+  color: #83d6ed;
+}
+
+.home-page .track-band em,
+.home-page .insight h2 em {
+  color: #ffb56b;
+}
+
+.home-page .track-band .track-form {
+  box-shadow: 0 16px 38px #07152a38;
+}
+
+.home-page .track-band .btn-dark {
+  background-color: #f7fbff;
+  color: #142a43;
+}
+
+.home-page .track-band .btn-dark:hover {
+  background-color: #dcecf7;
+}
+
+.home-page .section {
+  position: relative;
+}
+
+.home-page .section h2,
+.home-page .steps h3 {
+  color: #f7fbff;
+  text-shadow: 0 2px 14px #061426b3;
+}
+
+.home-page .steps article {
+  border-color: #ffffff55;
+  transition: transform .25s ease, border-color .25s ease;
+}
+
+.home-page .steps article:hover {
+  transform: translateY(-5px);
+  border-color: #ffb56b;
+}
+
+.home-page .nav a,
+.home-page .text-link {
+  transition: color .2s ease, transform .2s ease;
+}
+
+.home-page .text-link {
+  color: #f7fbff;
+  text-shadow: 0 2px 8px #061426b3;
+}
+
+.home-page .nav-links a:hover,
+.home-page .nav-cta > a:not(.btn):hover,
+.home-page .text-link:hover {
+  color: #ffb56b;
+}
+
+.home-page .btn {
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.home-page .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px #12254130;
+}
+
+.home-page .btn-primary:hover,
+.home-page .btn-orange:hover {
+  background-color: #e85f17;
+}
+
+.home-page .scene {
+  overflow: visible;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.home-page .scene::before,
+.home-page .delivery-image,
+.home-page .journey-road,
+.home-page .wheel-spin {
+  display: none;
+}
+
+.home-page .delivery-overlay {
+  z-index: 2;
+  background: transparent;
+}
+
+.home-page .delivery-card {
+  border-color: #ffffffc9;
+  box-shadow: 0 16px 38px #12254138;
+}
+
+.home-page .delivery-caption {
+  text-shadow: 0 2px 12px #07152acc;
+}
+
+.home-page .footer {
+  background: #08182be0;
+}
+
+@media (max-width: 850px) {
+  .home-page .hero {
+    padding-top: 147px;
+  }
+
+  .home-page .steps article:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 700px) {
+  .home-page .nav {
+    height: auto;
+    min-height: 82px;
+    padding: 10px 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .home-page .nav .brand {
+    flex: 0 0 100%;
+    justify-content: center;
+  }
+
+  .home-page .nav-links,
+  .home-page .nav-cta {
+    justify-content: center;
+    gap: 10px 14px;
+  }
+
+  .home-page .nav-cta {
+    flex-wrap: wrap;
+  }
+
+  .home-page .nav-links a,
+  .home-page .nav-cta > a:not(.btn) {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+
+  .home-page .nav-cta .btn {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .home-page .hero {
+    padding-top: 155px;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-page .hero {
+    padding-top: 175px;
+  }
+
+  .home-page .hero h1 {
+    text-shadow: 0 3px 16px #061426d9, 0 1px 2px #061426;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .steps article,
+  .home-page .nav a,
+  .home-page .text-link,
+  .home-page .btn {
+    animation: none;
+    transition: none;
+  }
+}

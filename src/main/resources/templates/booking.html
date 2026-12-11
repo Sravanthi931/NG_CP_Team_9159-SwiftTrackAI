@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book a shipment | SwiftTrack AI')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="page-shell">
+    <div class="page-title">
+        <p class="eyebrow">SHIPMENT BUILDER</p>
+        <h1>Book with confidence.</h1>
+        <p>Pricing and delivery estimates are calculated from your parcel details.</p>
+    </div>
+    <div th:if="${error}" class="alert" th:text="${error}"></div>
+    <div th:if="${bookedTrackingNumber}" class="success booking-success">
+        Shipment booked. Tracking number: <strong th:text="${bookedTrackingNumber}"></strong>
+        <a th:href="@{/track(number=${bookedTrackingNumber})}">View tracking →</a>
+    </div>
+    <form class="booking-grid" data-booking-form th:object="${parcel}" th:action="@{/booking}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <section class="form-card">
+            <h2>Route details</h2>
+            <div class="form-grid">
+                <label>Sender name<input th:field="*{senderName}" required></label>
+                <label>Sender phone<input th:field="*{senderPhone}" required></label>
+                <label class="wide">Pickup address<input th:field="*{senderAddress}" required></label>
+                <label>Pickup city<input th:field="*{senderCity}"></label>
+                <label>Postal code<input th:field="*{senderPostalCode}"></label>
+                <label>Receiver name<input th:field="*{receiverName}" required></label>
+                <label>Receiver phone<input th:field="*{receiverPhone}" required></label>
+                <label class="wide">Receiver email<input type="email" th:field="*{receiverEmail}" required></label>
+                <label class="wide">Delivery address<input th:field="*{receiverAddress}" required></label>
+                <label>Delivery city<input th:field="*{receiverCity}"></label>
+                <label>Postal code<input th:field="*{receiverPostalCode}"></label>
+            </div>
+        </section>
+        <section class="form-card">
+            <h2>Parcel profile</h2>
+            <div class="form-grid">
+                <label class="wide">What are you sending?
+                    <input th:field="*{description}" placeholder="e.g. Product samples" required>
+                </label>
+                <label>Weight (kg)<input type="number" step="0.1" min="0.1" th:field="*{weight}" required></label>
+                <label>Category
+                    <select th:field="*{category}">
+                        <option value="DOCUMENTS">DOCUMENTS</option>
+                        <option value="PARCEL">PARCEL</option>
+                        <option value="FRAGILE">FRAGILE</option>
+                    </select>
+                </label>
+                <label>Delivery speed
+                    <select th:field="*{deliveryType}">
+                        <option value="STANDARD">Standard / 3 days</option>
+                        <option value="EXPRESS">Express / 1 day</option>
+                        <option value="SAME_DAY">Same day</option>
+                    </select>
+                </label>
+                <label>Payment
+                    <select th:field="*{paymentType}">
+                        <option value="PREPAID">PREPAID</option>
+                        <option value="CASH_ON_DELIVERY">CASH_ON_DELIVERY</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-orange full" type="submit">Confirm booking <span>↗</span></button>
+        </section>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js"></script>
+</body>
+</html>

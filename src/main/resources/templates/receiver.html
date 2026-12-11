@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Receiver dashboard | SwiftTrack AI')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="page-shell dashboard">
+    <div class="dashboard-head">
+        <div>
+            <p class="eyebrow">RECEIVER DASHBOARD</p>
+            <h1>Welcome, <em th:text="${user.name.split(' ')[0]}">Liam</em>.</h1>
+            <p>Follow shipments addressed to <b th:text="${user.email}">receiver@example.com</b>.</p>
+        </div>
+        <span class="live-tag"><i></i> UPDATES CHECK AUTOMATICALLY</span>
+    </div>
+    <div class="stat-grid">
+        <div class="stat"><small>INCOMING SHIPMENTS</small><strong th:text="${parcels.size()}">0</strong></div>
+        <div class="stat"><small>IN PROGRESS</small><strong th:text="${#lists.size(parcels.?[status.name() != 'DELIVERED' and status.name() != 'CANCELLED' and status.name() != 'RETURNED_TO_SENDER'])}">0</strong></div>
+        <div class="stat"><small>DELIVERED</small><strong th:text="${#lists.size(parcels.?[status.name() == 'DELIVERED'])}">0</strong></div>
+        <div class="stat accent"><small>UNREAD UPDATES</small><strong data-unread-count th:text="${unread}">0</strong></div>
+    </div>
+    <div class="dashboard-grid">
+        <section class="data-card">
+            <div class="card-head"><h2>Shipments addressed to me</h2></div>
+            <div data-live-shipments>
+                <article class="live-shipment" th:each="p : ${parcels}" th:attr="data-shipment-id=${p.id}">
+                    <div class="shipment-summary">
+                        <div>
+                            <b th:text="${p.trackingNumber}">ST-8F2A7C1D</b>
+                            <small>From <span th:text="${p.senderName}">Maya Chen</span> · <span th:text="${p.description}">Documents</span></small>
+                            <small>Sender: <span th:text="${p.customer.email}">sender@example.com</span></small>
+                        </div>
+                        <span class="status-pill" data-shipment-status th:classappend="' status-' + ${p.status.name().toLowerCase()}" th:text="${#strings.replace(p.status.name(),'_',' ')}">IN TRANSIT</span>
+                    </div>
+                    <div class="shipment-meta">
+                        <span>Current location: <b data-shipment-location th:text="${p.currentLocation}">Booking center</b></span>
+                        <span>Estimated delivery: <b data-shipment-eta th:text="${p.expectedDelivery ?: 'Not scheduled'}">Not scheduled</b> <b data-shipment-window th:text="${p.estimatedDeliveryStart != null ? #temporals.format(p.estimatedDeliveryStart,'HH:mm') + '–' + #temporals.format(p.estimatedDeliveryEnd,'HH:mm') : 'Time not scheduled'}">Time not scheduled</b></span>
+                        <span>Updated: <b data-shipment-updated th:text="${#temporals.format(p.lastUpdated,'dd MMM, HH:mm')}">—</b></span>
+                    </div>
+                    <div class="shipment-route route-stops route-fallback" data-shipment-route
+                         aria-label="Shipment route">
+                        <div class="route-line"><span class="route-progress" style="width:50%"></span></div>
+                        <span class="route-stop route-origin is-complete">
+                            <i></i><small>Origin</small>
+                            <b th:text="${p.senderCity ?: 'Origin'}">Origin</b>
+                        </span>
+                        <span class="route-stop is-current">
+                            <i></i><small>Current location</small>
+                            <b th:text="${p.currentLocation ?: 'In transit'}">In transit</b>
+                        </span>
+                        <span class="route-stop route-destination is-upcoming">
+                            <i></i><small>Destination</small>
+                            <b th:text="${p.receiverCity ?: 'Destination'}">Destination</b>
+                        </span>
+                    </div>
+                    <p class="delay-message" th:if="${p.delayReason}" th:text="${'Delay reason: ' + p.delayReason}"></p>
+                    <a class="text-link" th:href="@{/track(number=${p.trackingNumber})}">View tracking history →</a>
+                </article>
+                <div th:if="${parcels.isEmpty()}" class="empty-small">No shipments are linked to your email yet. Ask the sender to use this email when booking.</div>
+            </div>
+        </section>
+        <aside class="data-card notifications">
+            <div class="card-head"><h2>Shipment notifications</h2><span class="count" data-unread-count th:text="${unread}">0</span></div>
+            <div data-notifications>
+                <div th:each="n : ${notifications}" class="note" th:classappend="${n.readFlag} ? ' is-read' : ''" th:attr="data-notification-id=${n.id}">
+                    <span class="note-dot"></span>
+                    <p th:text="${n.message}">Shipment update</p>
+                    <small th:text="${#temporals.format(n.createdAt,'dd MMM, HH:mm')}">Today</small>
+                    <button class="notification-read" type="button" th:if="${!n.readFlag}" data-mark-read>Mark read</button>
+                </div>
+                <div th:if="${notifications.isEmpty()}" class="empty-small">Shipment updates will appear here.</div>
+            </div>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: support-chat}"></div>
+<script src="/js/chatbot-engine.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

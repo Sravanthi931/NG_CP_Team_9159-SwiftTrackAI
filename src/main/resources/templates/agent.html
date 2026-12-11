@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Agent route | SwiftTrack AI')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="page-shell dashboard">
+    <div class="dashboard-head">
+        <div>
+            <p class="eyebrow">DELIVERY ROUTE</p>
+            <h1>Your assigned stops.</h1>
+            <p>Shipment locations and statuses are published by system administrators.</p>
+        </div>
+        <span class="live-tag"><i></i> ROUTE VIEW</span>
+    </div>
+    <section class="data-card">
+        <div class="card-head"><h2>Assigned shipments</h2><span class="muted" th:text="${parcels.size() + ' stops'}">0 stops</span></div>
+        <article class="live-shipment" th:each="p : ${parcels}">
+            <div class="shipment-summary">
+                <div>
+                    <b th:text="${p.trackingNumber}">ST-XXXXXXXX</b>
+                    <small th:text="${p.receiverName + ' · ' + p.receiverPhone}">Receiver details</small>
+                    <small th:text="${p.receiverAddress}">Delivery address</small>
+                </div>
+                <span class="status-pill" th:text="${#strings.replace(p.status.name(),'_',' ')}">IN TRANSIT</span>
+            </div>
+            <div class="shipment-meta">
+                <span>Location: <b th:text="${p.currentLocation}">Hub</b></span>
+                <span>Estimated delivery: <b th:text="${p.expectedDelivery}">—</b></span>
+                <a class="text-link" th:href="@{/track(number=${p.trackingNumber})}">View saved history →</a>
+            </div>
+        </article>
+        <div th:if="${parcels.isEmpty()}" class="empty-small">No parcels are assigned to your route.</div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

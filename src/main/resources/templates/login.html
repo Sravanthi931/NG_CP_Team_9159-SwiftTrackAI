@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in | SwiftTrack AI')}"></head>
+<body class="auth-page login-page" th:classappend="${'login-' + #strings.toLowerCase(loginType)}">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="auth-wrap">
+    <div class="auth-art">
+        <p class="eyebrow" th:text="${(loginType ?: 'Sender') + ' ACCOUNT'}">SENDER ACCOUNT</p>
+        <h1>Your network,<br><em>in motion.</em></h1>
+        <p>One view for every package, route, and delivery promise.</p>
+    </div>
+    <form class="form-card" method="post" action="/login">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="loginPage" th:value="${#strings.toLowerCase(loginType ?: 'Sender')}">
+        <h2 th:text="${(loginType ?: 'Sender') + ' sign in'}">Sender sign in</h2>
+        <p class="muted">Access your SwiftTrack workspace.</p>
+        <div th:if="${param.error}" class="alert">Email or password is incorrect.</div>
+        <div th:if="${param.registered}" class="success">Account created. You can sign in now.</div>
+        <div th:if="${param.reset}" class="success">Password reset. Sign in with your new password.</div>
+        <label>Email<input type="email" name="username" autocomplete="username" required></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <p class="form-foot"><a href="/forgot-password">Forgot password?</a></p>
+        <button class="btn btn-dark full">Sign in <span>→</span></button>
+        <p class="form-foot" th:if="${registerPath != null}">
+            New to SwiftTrack? <a th:href="${registerPath}">Create an account</a>
+        </p>
+    </form>
+</main>
+</body>
+</html>

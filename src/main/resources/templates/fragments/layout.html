@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="${title}">SwiftTrack AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/hero.css">
+    <link rel="stylesheet" href="/css/operations.css">
+</head>
+<body>
+<nav th:fragment="nav" class="nav">
+    <a class="brand" href="/"><span class="brand-mark">S</span><span>SWIFTTRACK <small>AI</small></span></a>
+    <div class="nav-links">
+        <a href="/track" th:if="${navigationSection == null || navigationSection == 'track'}">Track</a>
+        <a sec:authorize="hasAnyRole('SENDER','CUSTOMER')" href="/booking"
+           th:if="${navigationSection == null || navigationSection == 'sender'}">Ship</a>
+        <a sec:authorize="isAnonymous()" href="/admin/login"
+           th:if="${navigationSection == null || navigationSection == 'admin'}">Admin login</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/admin"
+           th:if="${navigationSection == null || navigationSection == 'admin'}">Operations</a>
+        <a sec:authorize="hasRole('RECEIVER')" href="/receiver"
+           th:if="${navigationSection == null || navigationSection == 'receiver'}">Dashboard</a>
+        <a sec:authorize="hasAnyRole('SENDER','CUSTOMER')" href="/dashboard"
+           th:if="${navigationSection == null || navigationSection == 'sender'}">Dashboard</a>
+        <a sec:authorize="hasRole('DELIVERY_AGENT')" href="/agent"
+           th:if="${navigationSection == null || navigationSection == 'agent'}">Route</a>
+    </div>
+    <div class="nav-cta" sec:authorize="isAnonymous()">
+        <a href="/sender/login"
+           th:if="${navigationSection == null || navigationSection == 'sender'}">Sender login</a>
+        <a href="/receiver/login"
+           th:if="${navigationSection == null || navigationSection == 'receiver'}">Receiver login</a>
+        <a class="btn btn-orange" href="/register"
+           th:if="${navigationSection == null || navigationSection == 'sender'}">Get started <span>↗</span></a>
+        <a class="btn btn-orange" href="/receiver/register"
+           th:if="${navigationSection == 'receiver'}">Get started <span>↗</span></a>
+    </div>
+    <div class="nav-cta" sec:authorize="isAuthenticated()">
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button class="nav-logout" type="submit">Sign out</button>
+        </form>
+    </div>
+</nav>
+<footer th:fragment="footer" class="footer">
+    <div class="brand"><span class="brand-mark">S</span><span>SWIFTTRACK <small>AI</small></span></div>
+    <p>Move with certainty.</p>
+    <small>© 2026 SwiftTrack AI / Built for better logistics.</small>
+</footer>
+<div th:fragment="support-chat" class="support-chat" data-support-chat>
+    <section id="support-chat-panel" class="support-chat-panel" data-chat-panel hidden
+             aria-label="SwiftTrack help chat">
+        <div class="support-chat-heading">
+            <div>
+                <b>SwiftTrack assistant</b>
+                <small>Shipment and account help</small>
+            </div>
+            <button type="button" class="support-chat-close" data-chat-close aria-label="Close chat">×</button>
+        </div>
+        <div class="support-chat-language" data-chat-language-screen>
+            <p>Choose the language for voice input and spoken replies.</p>
+            <div class="support-chat-language-options">
+                <button type="button" data-chat-language="en">English</button>
+                <button type="button" data-chat-language="te">తెలుగు</button>
+                <button type="button" data-chat-language="hi">हिंदी</button>
+            </div>
+            <button type="button" class="support-chat-language-cancel" data-chat-cancel-language hidden>
+                Back to chat
+            </button>
+        </div>
+        <div class="support-chat-conversation" data-chat-conversation hidden>
+            <div class="support-chat-messages" data-chat-messages aria-live="polite"></div>
+            <div class="support-chat-tools">
+                <button type="button" data-chat-change-language aria-label="Change language">Language</button>
+                <button type="button" data-chat-microphone aria-label="Speak your question">Mic</button>
+                <button type="button" data-chat-replay aria-label="Replay the last answer" disabled>Replay</button>
+                <button type="button" data-chat-mute aria-pressed="false" aria-label="Mute spoken answers">Mute</button>
+            </div>
+            <form class="support-chat-form" data-chat-form>
+                <label class="sr-only" for="support-chat-input">Your message</label>
+                <input id="support-chat-input" type="text" data-chat-input maxlength="500"
+                       placeholder="Ask a question…" autocomplete="off" required>
+                <button type="submit" aria-label="Send message">Send</button>
+            </form>
+        </div>
+    </section>
+    <button type="button" class="support-chat-toggle" data-chat-toggle
+            aria-controls="support-chat-panel" aria-expanded="false">
+        <span aria-hidden="true">✦</span> Help
+    </button>
+</div>
+</body>
+</html>
