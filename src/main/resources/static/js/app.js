@@ -334,10 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const panel = supportChat.querySelector('[data-chat-panel]');
     const toggle = supportChat.querySelector('[data-chat-toggle]');
     const close = supportChat.querySelector('[data-chat-close]');
-    const languageScreen = supportChat.querySelector('[data-chat-language-screen]');
     const conversation = supportChat.querySelector('[data-chat-conversation]');
-    const changeLanguage = supportChat.querySelector('[data-chat-change-language]');
-    const cancelLanguage = supportChat.querySelector('[data-chat-cancel-language]');
     const messages = supportChat.querySelector('[data-chat-messages]');
     const form = supportChat.querySelector('[data-chat-form]');
     const input = supportChat.querySelector('[data-chat-input]');
@@ -345,11 +342,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const replay = supportChat.querySelector('[data-chat-replay]');
     const mute = supportChat.querySelector('[data-chat-mute]');
     const engine = window.SwiftTrackChatbot;
-    let selectedLanguage = null;
+    const language = 'en';
     let chatContext = {};
     let lastSpokenAnswer = '';
     let muted = false;
     let recognition = null;
+    let greeted = false;
 
     function appendChatMessage(message, sender) {
       const bubble = document.createElement('p');
@@ -368,7 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = engine.languages[selectedLanguage].locale;
+      utterance.lang = engine.languages[language].locale;
       const voices = window.speechSynthesis.getVoices();
       const languagePrefix = utterance.lang.toLowerCase().split('-')[0];
       const voice = voices.find(item => item.lang.toLowerCase() === utterance.lang.toLowerCase())
@@ -390,14 +388,12 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       if (open) {
-        if (selectedLanguage) {
-          languageScreen.hidden = true;
-          conversation.hidden = false;
-          input.focus();
-        } else {
-          languageScreen.hidden = false;
-          conversation.hidden = true;
+        conversation.hidden = false;
+        if (!greeted) {
+          appendBotReply(engine.buildReply({ intent: 'greeting' }));
+          greeted = true;
         }
+        input.focus();
       } else {
         if (recognition) {
           recognition.stop();
@@ -408,16 +404,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         toggle.focus();
       }
-    }
-
-    function chooseLanguage(language) {
-      selectedLanguage = language;
-      languageScreen.hidden = true;
-      conversation.hidden = false;
-      cancelLanguage.hidden = true;
-      const greeting = engine.buildReply({ intent: 'greeting', language });
-      appendBotReply(greeting);
-      input.focus();
     }
 
     async function answerChat(question) {
@@ -439,7 +425,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const reply = engine.buildReply({
         intent,
-        language: selectedLanguage,
         shipments,
         selection,
         events,
@@ -453,37 +438,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     toggle.addEventListener('click', () => toggleChat(panel.hidden));
     close.addEventListener('click', () => toggleChat(false));
-    supportChat.querySelectorAll('[data-chat-language]').forEach(button => {
-      button.addEventListener('click', () => chooseLanguage(button.dataset.chatLanguage));
-    });
-    changeLanguage.addEventListener('click', () => {
-      languageScreen.hidden = false;
-      conversation.hidden = true;
-      cancelLanguage.hidden = false;
-    });
-    cancelLanguage.addEventListener('click', () => {
-      languageScreen.hidden = true;
-      conversation.hidden = false;
-      input.focus();
-    });
     microphone.addEventListener('click', () => {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        appendBotReply(engine.localize(selectedLanguage, 'micUnsupported'));
+        appendBotReply(engine.localize(language, 'micUnsupported'));
         return;
       }
       if (recognition) {
         recognition.stop();
       }
       recognition = new SpeechRecognition();
-      recognition.lang = engine.languages[selectedLanguage].locale;
+      recognition.lang = engine.languages[language].locale;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
       recognition.onresult = event => {
         input.value = event.results[0][0].transcript;
         form.requestSubmit();
       };
-      recognition.onerror = () => appendBotReply(engine.localize(selectedLanguage, 'micFailed'));
+      recognition.onerror = () => appendBotReply(engine.localize(language, 'micFailed'));
       recognition.onend = () => {
         recognition = null;
         microphone.disabled = false;
@@ -495,7 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
         recognition = null;
         microphone.disabled = false;
         console.error('Voice input could not start.', error);
-        appendBotReply(engine.localize(selectedLanguage, 'micFailed'));
+        appendBotReply(engine.localize(language, 'micFailed'));
       }
     });
     replay.addEventListener('click', () => speakAnswer(lastSpokenAnswer));
@@ -511,7 +483,12 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const question = input.value.trim();
-      if (!question || !selectedLanguage) {
+      if (!question) {
+        return;
+      }
+      if (!engine.isEnglishText(question)) {
+        input.value = '';
+        appendBotReply(engine.buildReply({ intent: 'englishOnly' }));
         return;
       }
       appendChatMessage(question, 'user');
@@ -520,7 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
         appendBotReply(await answerChat(question));
       } catch (error) {
         console.error('Support chat could not load shipment information.', error);
-        appendBotReply(engine.localize(selectedLanguage, 'unavailable'));
+        appendBotReply(engine.localize(language, 'unavailable'));
       }
     });
   }

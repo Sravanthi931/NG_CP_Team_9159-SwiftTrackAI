@@ -7,199 +7,128 @@
   }
 }(globalThis, function () {
   const languages = {
-    en: { label: 'English', locale: 'en-US' },
-    te: { label: 'తెలుగు', locale: 'te-IN' },
-    hi: { label: 'हिंदी', locale: 'hi-IN' }
+    en: { label: 'English', locale: 'en-US' }
   };
 
   const statusLabels = {
-    en: {
-      BOOKED: 'booked',
-      BOOKING_CONFIRMED: 'booking confirmed',
-      PICKUP_SCHEDULED: 'pickup scheduled',
-      PICKED_UP: 'picked up',
-      AT_ORIGIN_HUB: 'at origin hub',
-      ARRIVED_AT_SORTING_FACILITY: 'arrived at sorting facility',
-      IN_TRANSIT: 'in transit',
-      REACHED_DESTINATION_CITY: 'reached destination city',
-      AT_DESTINATION_HUB: 'at destination hub',
-      OUT_FOR_DELIVERY: 'out for delivery',
-      DELIVERY_ATTEMPTED: 'delivery attempted',
-      DELIVERED: 'delivered',
-      DELAYED: 'delayed',
-      RETURNED_TO_SENDER: 'returned to sender',
-      CANCELLED: 'cancelled'
-    },
-    te: {
-      BOOKED: 'బుక్ చేయబడింది',
-      BOOKING_CONFIRMED: 'బుకింగ్ నిర్ధారించబడింది',
-      PICKUP_SCHEDULED: 'పికప్ షెడ్యూల్ చేయబడింది',
-      PICKED_UP: 'పార్సెల్ తీసుకున్నారు',
-      AT_ORIGIN_HUB: 'ప్రారంభ కేంద్రంలో ఉంది',
-      ARRIVED_AT_SORTING_FACILITY: 'సార్టింగ్ కేంద్రానికి చేరింది',
-      IN_TRANSIT: 'రవాణాలో ఉంది',
-      REACHED_DESTINATION_CITY: 'గమ్య నగరానికి చేరింది',
-      AT_DESTINATION_HUB: 'గమ్య కేంద్రంలో ఉంది',
-      OUT_FOR_DELIVERY: 'డెలివరీకి బయలుదేరింది',
-      DELIVERY_ATTEMPTED: 'డెలివరీ ప్రయత్నించారు',
-      DELIVERED: 'డెలివరీ పూర్తయింది',
-      DELAYED: 'ఆలస్యమైంది',
-      RETURNED_TO_SENDER: 'పంపిన వారికి తిరిగి పంపబడింది',
-      CANCELLED: 'రద్దు చేయబడింది'
-    },
-    hi: {
-      BOOKED: 'बुक किया गया',
-      BOOKING_CONFIRMED: 'बुकिंग की पुष्टि हुई',
-      PICKUP_SCHEDULED: 'पिकअप तय हुआ',
-      PICKED_UP: 'पार्सल ले लिया गया',
-      AT_ORIGIN_HUB: 'प्रारंभिक केंद्र पर है',
-      ARRIVED_AT_SORTING_FACILITY: 'सॉर्टिंग केंद्र पहुँच गया',
-      IN_TRANSIT: 'रास्ते में है',
-      REACHED_DESTINATION_CITY: 'गंतव्य शहर पहुँच गया',
-      AT_DESTINATION_HUB: 'गंतव्य केंद्र पर है',
-      OUT_FOR_DELIVERY: 'डिलीवरी के लिए निकला है',
-      DELIVERY_ATTEMPTED: 'डिलीवरी का प्रयास हुआ',
-      DELIVERED: 'डिलीवर हो गया',
-      DELAYED: 'देरी से चल रहा है',
-      RETURNED_TO_SENDER: 'भेजने वाले को लौटाया गया',
-      CANCELLED: 'रद्द किया गया'
-    }
+    BOOKED: 'booked',
+    BOOKING_CONFIRMED: 'booking confirmed',
+    PICKUP_SCHEDULED: 'pickup scheduled',
+    PICKED_UP: 'picked up',
+    AT_ORIGIN_HUB: 'at origin hub',
+    ARRIVED_AT_SORTING_FACILITY: 'arrived at sorting facility',
+    IN_TRANSIT: 'in transit',
+    REACHED_DESTINATION_CITY: 'reached destination city',
+    AT_DESTINATION_HUB: 'at destination hub',
+    OUT_FOR_DELIVERY: 'out for delivery',
+    DELIVERY_ATTEMPTED: 'delivery attempted',
+    DELIVERED: 'delivered',
+    DELAYED: 'delayed',
+    RETURNED_TO_SENDER: 'returned to sender',
+    CANCELLED: 'cancelled'
   };
 
   const messages = {
-    en: {
-      greeting: 'Hi! Choose a shipment question or ask about status, location, delivery estimate, recent updates, or booking.',
-      noShipments: 'There are no shipments linked to your account yet.',
-      notFound: ({ tracking }) => `${tracking} is not among the shipments linked to your account. Check the number or ask the sender to confirm it.`,
-      whichShipment: 'Which shipment do you mean? Please share its tracking number, or ask me to list your shipments first.',
-      unknown: 'I can answer from your SwiftTrack records. Ask about shipment status, location, estimated delivery, delays, tracking history, notifications, or booking.',
-      help: 'I can look up only shipments linked to your signed-in account. Ask for a status, location, estimate, delay, history, notifications, or booking help.',
-      bookingSender: 'To create a shipment, use the New shipment button on this dashboard. I can help explain the booking fields.',
-      bookingReceiver: 'Receivers cannot create bookings. Ask the sender to book the parcel using the email address on your receiver account.',
-      noNotifications: 'There are no notifications on your account yet.',
-      latestNotification: ({ message }) => `Your latest notification says: ${message}`,
-      noHistory: ({ tracking }) => `There is no tracking history recorded yet for ${tracking}.`,
-      status: ({ tracking, status, location, eta }) => `${tracking} is ${status}. Current location: ${location}. ${eta}`,
-      location: ({ tracking, location }) => `The latest recorded location for ${tracking} is ${location}.`,
-      eta: ({ tracking, eta }) => `The estimated delivery for ${tracking} is ${eta}.`,
-      delay: ({ tracking, status, reason }) => reason
-        ? `${tracking} is ${status}. Recorded delay reason: ${reason}.`
-        : status === 'delayed'
-          ? `${tracking} is delayed, but no delay reason is recorded.`
-          : `No delay is recorded for ${tracking}. Its current status is ${status}.`,
-      history: ({ tracking, status, location, description, timestamp }) =>
-        `Latest tracking event for ${tracking}: ${status} at ${location}${description ? ` — ${description}` : ''}${timestamp ? `, ${timestamp}` : ''}.`,
-      count: ({ count }) => `Your account has ${count} shipment${count === 1 ? '' : 's'}.`,
-      overview: ({ items }) => items.length
-        ? `Your recent shipments: ${items.join('; ')}.`
-        : 'There are no shipments linked to your account yet.',
-      unavailable: 'I could not load your SwiftTrack records right now. Please try again in a moment.',
-      micUnsupported: 'Voice input is not supported in this browser. You can type your question instead.',
-      micFailed: 'I could not hear that clearly. Please try again or type your question.',
-      speechUnavailable: 'Spoken replies are not available in this browser. The answer is shown above.',
-      noVoice: ({ language }) => `No ${language} speech voice is available on this device. Install or enable a ${language} voice to hear spoken replies.`,
-      speechMuted: 'Spoken replies are muted.',
-      speechUnmuted: 'Spoken replies are on.'
-    },
-    te: {
-      greeting: 'హాయ్! మీ షిప్‌మెంట్ స్థితి, స్థానం, డెలివరీ అంచనా, తాజా అప్‌డేట్‌లు లేదా బుకింగ్ గురించి అడగండి.',
-      noShipments: 'మీ ఖాతాకు ఇంకా షిప్‌మెంట్‌లు లింక్ కాలేదు.',
-      notFound: ({ tracking }) => `${tracking} మీ ఖాతాకు లింక్ చేసిన షిప్‌మెంట్‌లలో లేదు. నంబర్‌ను తనిఖీ చేయండి లేదా పంపిన వారిని నిర్ధారించమని అడగండి.`,
-      whichShipment: 'మీరు ఏ షిప్‌మెంట్ గురించి అడుగుతున్నారు? ట్రాకింగ్ నంబర్ పంపండి లేదా ముందుగా మీ షిప్‌మెంట్‌ల జాబితా అడగండి.',
-      unknown: 'మీ SwiftTrack రికార్డుల ఆధారంగా సమాధానం ఇస్తాను. స్థితి, స్థానం, డెలివరీ అంచనా, ఆలస్యం, ట్రాకింగ్ చరిత్ర, నోటిఫికేషన్‌లు లేదా బుకింగ్ గురించి అడగండి.',
-      help: 'మీ సైన్-ఇన్ ఖాతాకు లింక్ అయిన షిప్‌మెంట్‌లనే నేను చూడగలను. స్థితి, స్థానం, అంచనా డెలివరీ, ఆలస్యం, చరిత్ర, నోటిఫికేషన్‌లు లేదా బుకింగ్ గురించి అడగండి.',
-      bookingSender: 'కొత్త షిప్‌మెంట్ సృష్టించడానికి ఈ డ్యాష్‌బోర్డ్‌లోని New shipment బటన్‌ను ఉపయోగించండి. బుకింగ్ వివరాలను అర్థం చేసుకోవడంలో సహాయం చేస్తాను.',
-      bookingReceiver: 'రిసీవర్‌లు బుకింగ్ సృష్టించలేరు. మీ రిసీవర్ ఖాతాలోని ఇమెయిల్‌ను ఉపయోగించి పంపిన వారిని పార్సెల్ బుక్ చేయమని అడగండి.',
-      noNotifications: 'మీ ఖాతాలో ఇంకా నోటిఫికేషన్‌లు లేవు.',
-      latestNotification: ({ message }) => `మీ తాజా నోటిఫికేషన్: ${message}`,
-      noHistory: ({ tracking }) => `${tracking} కోసం ఇంకా ట్రాకింగ్ చరిత్ర నమోదు కాలేదు.`,
-      status: ({ tracking, status, location, eta }) => `${tracking} స్థితి ${status}. ప్రస్తుత స్థానం ${location}. ${eta}`,
-      location: ({ tracking, location }) => `${tracking} కోసం చివరిగా నమోదు చేసిన స్థానం ${location}.`,
-      eta: ({ tracking, eta }) => `${tracking} అంచనా డెలివరీ ${eta}.`,
-      delay: ({ tracking, status, reason }) => reason
-        ? `${tracking} స్థితి ${status}. నమోదైన ఆలస్య కారణం: ${reason}.`
-        : status === 'delayed'
-          ? `${tracking} ఆలస్యమైంది, కానీ కారణం నమోదు కాలేదు.`
-          : `${tracking} కోసం ఆలస్యం నమోదు కాలేదు. ప్రస్తుత స్థితి ${status}.`,
-      history: ({ tracking, status, location, description, timestamp }) =>
-        `${tracking} తాజా ట్రాకింగ్ అప్‌డేట్: ${location} వద్ద ${status}${description ? ` — ${description}` : ''}${timestamp ? `, ${timestamp}` : ''}.`,
-      count: ({ count }) => `మీ ఖాతాలో ${count} షిప్‌మెంట్‌లు ఉన్నాయి.`,
-      overview: ({ items }) => items.length
-        ? `మీ తాజా షిప్‌మెంట్‌లు: ${items.join('; ')}.`
-        : 'మీ ఖాతాకు ఇంకా షిప్‌మెంట్‌లు లింక్ కాలేదు.',
-      unavailable: 'ఇప్పుడు మీ SwiftTrack రికార్డులను పొందలేకపోయాను. దయచేసి కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
-      micUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ లేదు. బదులుగా మీ ప్రశ్నను టైప్ చేయండి.',
-      micFailed: 'మీ మాట స్పష్టంగా వినబడలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.',
-      speechUnavailable: 'ఈ బ్రౌజర్‌లో వాయిస్ సమాధానాలు అందుబాటులో లేవు. సమాధానం పై చూపబడింది.',
-      noVoice: ({ language }) => `ఈ పరికరంలో ${language} వాయిస్ అందుబాటులో లేదు. వాయిస్ సమాధానాల కోసం ${language} వాయిస్‌ను ఇన్‌స్టాల్ చేయండి లేదా ప్రారంభించండి.`,
-      speechMuted: 'వాయిస్ సమాధానాలు మ్యూట్‌లో ఉన్నాయి.',
-      speechUnmuted: 'వాయిస్ సమాధానాలు ఆన్‌లో ఉన్నాయి.'
-    },
-    hi: {
-      greeting: 'नमस्ते! अपने शिपमेंट की स्थिति, जगह, डिलीवरी अनुमान, नए अपडेट या बुकिंग के बारे में पूछें।',
-      noShipments: 'अभी आपके खाते से कोई शिपमेंट जुड़ा नहीं है।',
-      notFound: ({ tracking }) => `${tracking} आपके खाते से जुड़े शिपमेंट में नहीं है। नंबर जाँचें या भेजने वाले से पुष्टि करें।`,
-      whichShipment: 'आप किस शिपमेंट के बारे में पूछ रहे हैं? उसका ट्रैकिंग नंबर भेजें या पहले अपने शिपमेंट की सूची माँगें।',
-      unknown: 'मैं आपके SwiftTrack रिकॉर्ड के आधार पर जवाब दूँगा। स्थिति, जगह, डिलीवरी अनुमान, देरी, ट्रैकिंग इतिहास, सूचनाओं या बुकिंग के बारे में पूछें।',
-      help: 'मैं केवल आपके साइन-इन खाते से जुड़े शिपमेंट देख सकता हूँ। स्थिति, जगह, अनुमान, देरी, इतिहास, सूचनाओं या बुकिंग के बारे में पूछें।',
-      bookingSender: 'नया शिपमेंट बनाने के लिए इस डैशबोर्ड का New shipment बटन इस्तेमाल करें। मैं बुकिंग फ़ील्ड समझाने में मदद कर सकता हूँ।',
-      bookingReceiver: 'रिसीवर बुकिंग नहीं बना सकते। भेजने वाले से कहें कि वह आपके रिसीवर खाते वाले ईमेल से पार्सल बुक करे।',
-      noNotifications: 'अभी आपके खाते में कोई सूचना नहीं है।',
-      latestNotification: ({ message }) => `आपकी सबसे नई सूचना: ${message}`,
-      noHistory: ({ tracking }) => `${tracking} के लिए अभी ट्रैकिंग इतिहास दर्ज नहीं है।`,
-      status: ({ tracking, status, location, eta }) => `${tracking} की स्थिति ${status} है। अभी यह ${location} पर है। ${eta}`,
-      location: ({ tracking, location }) => `${tracking} की आखिरी दर्ज जगह ${location} है।`,
-      eta: ({ tracking, eta }) => `${tracking} की अनुमानित डिलीवरी ${eta} है।`,
-      delay: ({ tracking, status, reason }) => reason
-        ? `${tracking} की स्थिति ${status} है। दर्ज देरी का कारण: ${reason}।`
-        : status === 'delayed'
-          ? `${tracking} में देरी है, लेकिन कारण दर्ज नहीं है।`
-          : `${tracking} के लिए कोई देरी दर्ज नहीं है। मौजूदा स्थिति ${status} है।`,
-      history: ({ tracking, status, location, description, timestamp }) =>
-        `${tracking} का सबसे नया ट्रैकिंग अपडेट: ${location} पर ${status}${description ? ` — ${description}` : ''}${timestamp ? `, ${timestamp}` : ''}।`,
-      count: ({ count }) => `आपके खाते में ${count} शिपमेंट हैं।`,
-      overview: ({ items }) => items.length
-        ? `आपके हाल के शिपमेंट: ${items.join('; ')}।`
-        : 'अभी आपके खाते से कोई शिपमेंट जुड़ा नहीं है।',
-      unavailable: 'अभी आपके SwiftTrack रिकॉर्ड नहीं मिल पाए। कृपया थोड़ी देर बाद फिर कोशिश करें।',
-      micUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। आप अपना सवाल टाइप कर सकते हैं।',
-      micFailed: 'आपकी बात साफ़ सुनाई नहीं दी। फिर कोशिश करें या सवाल टाइप करें।',
-      speechUnavailable: 'इस ब्राउज़र में बोलकर जवाब देना उपलब्ध नहीं है। जवाब ऊपर दिखाया गया है।',
-      noVoice: ({ language }) => `इस डिवाइस पर ${language} की आवाज़ उपलब्ध नहीं है। बोलकर जवाब सुनने के लिए ${language} की आवाज़ इंस्टॉल या चालू करें।`,
-      speechMuted: 'बोलकर जवाब देना म्यूट है।',
-      speechUnmuted: 'बोलकर जवाब देना चालू है।'
-    }
+    greeting: 'Hi! I can explain how SwiftTrack works and help with your shipments. Ask about booking, tracking, delivery estimates, accounts, roles, notifications, or shipment history.',
+    englishOnly: 'Please ask your question in English. Voice input and spoken replies are set to English.',
+    noShipments: 'There are no shipments linked to your account yet.',
+    notFound: ({ tracking }) => `${tracking} is not among the shipments linked to your account. Check the number or ask the sender to confirm it.`,
+    whichShipment: 'Which shipment do you mean? Please share its tracking number, or ask me to list your shipments first.',
+    unknown: 'I can explain SwiftTrack features or look up shipments linked to your account. Ask about booking, tracking, delivery estimates, accounts, roles, notifications, or shipment history.',
+    help: 'I can explain how sender and receiver accounts work, how to book and track parcels, how delivery estimates and notifications work, and what admins and delivery agents can do. I can also look up shipment status, location, estimates, delays, and tracking history for shipments linked to your signed-in account.',
+    appSummary: 'SwiftTrack AI is a courier booking and shipment visibility app. Senders create bookings, receivers can view parcels linked to their account email, and admins publish shipment status and route checkpoint updates. Tracking history is saved, but locations are not provided by live GPS.',
+    bookingSender: 'To book a parcel, select New shipment on your sender dashboard and enter the sender, receiver, parcel description and weight, addresses, delivery speed, and payment method. Use the receiver’s account email so the shipment appears in their account. The current price is (120 + 55 per kg) multiplied by the delivery-speed factor: Standard 1×, Express 1.5×, or Same day 2.3×. SwiftTrack assigns the tracking number, booking status, price, and initial estimate.',
+    bookingReceiver: 'Receivers cannot create bookings. Ask the sender to book the parcel using the same email address as your receiver account; that email links the shipment to your account.',
+    accounts: 'Senders can register at /register. Receivers can register at /receiver/register and should use the same email address the sender enters for the parcel. Sign in with the appropriate account page. Use Forgot password to request a reset link; email delivery must be configured for reset emails to arrive.',
+    roles: 'Senders can create bookings and view their own shipments. Receivers can view shipments linked to their account email. Delivery agents have a read-only assigned-route view. Admins can search shipments and publish status, route checkpoint, delivery estimate, delay reason, and remarks.',
+    booking: 'On the sender dashboard, choose New shipment and complete the sender, receiver, parcel description and weight, addresses, delivery speed, and payment method. Enter the receiver’s registered email to link the parcel to them. The current price is (120 + 55 per kg) multiplied by the delivery-speed factor: Standard 1×, Express 1.5×, or Same day 2.3×. SwiftTrack validates the booking and assigns its tracking number, booking status, price, and initial estimate.',
+    tracking: 'Open Track and enter the shipment tracking number to view its saved status and tracking history. Signed-in accounts can see only shipments they are authorized to access. Locations are published manually by admins at route checkpoints; this app does not provide live GPS tracking.',
+    delivery: 'Delivery dates and time windows in SwiftTrack are estimates, not guarantees. Standard service starts with a three-day estimate, Express with one day, and Same day with a same-day estimate (or next day for bookings after 5 p.m.). The default delivery window is 9 a.m. to 5 p.m. Admins can update the date, time window, status, and recorded delay reason. Shipment locations are manual checkpoint updates, not live GPS.',
+    notifications: 'When an admin saves a shipment update, SwiftTrack records it in tracking history and notifies the sender and registered receiver. Signed-in dashboards show recent updates and unread counts.',
+    noNotifications: 'There are no notifications on your account yet.',
+    latestNotification: ({ message }) => `Your latest notification says: ${message}`,
+    noHistory: ({ tracking }) => `There is no tracking history recorded yet for ${tracking}.`,
+    status: ({ tracking, status, location, eta }) => `${tracking} is ${status}. Current location: ${location}. ${eta}`,
+    location: ({ tracking, location }) => `The latest recorded location for ${tracking} is ${location}.`,
+    eta: ({ tracking, eta }) => `The estimated delivery for ${tracking} is ${eta}.`,
+    delay: ({ tracking, status, reason }) => reason
+      ? `${tracking} is ${status}. Recorded delay reason: ${reason}.`
+      : status === 'delayed'
+        ? `${tracking} is delayed, but no delay reason is recorded.`
+        : `No delay is recorded for ${tracking}. Its current status is ${status}.`,
+    history: ({ tracking, status, location, description, timestamp }) =>
+      `Latest tracking event for ${tracking}: ${status} at ${location}${description ? ` — ${description}` : ''}${timestamp ? `, ${timestamp}` : ''}.`,
+    count: ({ count }) => `Your account has ${count} shipment${count === 1 ? '' : 's'}.`,
+    overview: ({ items }) => items.length
+      ? `Your recent shipments: ${items.join('; ')}.`
+      : 'There are no shipments linked to your account yet.',
+    unavailable: 'I could not load your SwiftTrack records right now. Please try again in a moment.',
+    micUnsupported: 'Voice input is not supported in this browser. You can type your question in English instead.',
+    micFailed: 'I could not hear that clearly. Please try again in English or type your question.',
+    speechUnavailable: 'Spoken replies are not available in this browser. The answer is shown above.',
+    noVoice: 'No English speech voice is available on this device. Enable an English voice to hear spoken replies.',
+    speechMuted: 'Spoken replies are muted.',
+    speechUnmuted: 'Spoken replies are on.'
   };
 
+  function resolveMessage(message, values) {
+    return typeof message === 'function' ? message(values) : message;
+  }
+
   function localize(language, key, values = {}) {
-    const english = messages.en[key];
-    const spoken = (messages[language] || messages.en)[key];
-    const resolve = value => typeof value === 'function' ? value(values) : value;
-    return {
-      text: resolve(english),
-      spoken: resolve(spoken)
-    };
+    const text = resolveMessage(messages[key] || messages.unknown, values);
+    return { text, spoken: text };
   }
 
   function containsAny(text, words) {
     return words.some(word => text.includes(word));
   }
 
+  function isEnglishText(text) {
+    return !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(text || '');
+  }
+
   function detectIntent(question) {
     const text = (question || '').normalize('NFKC').toLocaleLowerCase();
-    if (containsAny(text, ['how many', 'count', 'number of shipments', 'ఎన్ని', 'మొత్తం', 'कितने', 'कितनी', 'कुल'])) return 'count';
-    if (containsAny(text, ['notification', 'notifications', 'latest update', 'recent update', 'alert', 'నోటిఫికేషన్', 'అప్‌డేట్', 'सूचना', 'नोटिफिकेशन', 'अपडेट'])) return 'notifications';
-    if (containsAny(text, ['book', 'booking', 'create a shipment', 'send a parcel', 'బుక్', 'పంపాలి', 'बुक', 'भेजना'])) return 'booking';
-    if (containsAny(text, ['history', 'last event', 'tracking event', 'చరిత్ర', 'ట్రాకింగ్ అప్‌డేట్', 'इतिहास', 'ट्रैकिंग अपडेट'])) return 'history';
-    if (containsAny(text, ['delay', 'delayed', 'late', 'ఆలస్యం', 'ఆలస్య', 'విలంబం', 'देरी', 'विलंब', 'लेट'])) return 'delay';
-    if (containsAny(text, ['where', 'location', 'located', 'ఎక్కడ', 'స్థానం', 'लोकेशन', 'कहाँ', 'कहां', 'जगह', 'स्थान'])) return 'location';
-    if (containsAny(text, ['when', 'eta', 'arrive', 'arrival', 'delivery date', 'deliver', 'ఎప్పుడు', 'డెలివరీ', 'చేరుతుంది', 'ఎప్పుడూ', 'कब', 'डिलीवरी', 'पहुँचे', 'पहुंचे', 'आएगा'])) return 'eta';
-    if (containsAny(text, ['first one', 'second one', '1st', '2nd', 'మొదటి', 'రెండవ', 'రెండో', 'पहला', 'पहली', 'दूसरा', 'दूसरी'])) return 'status';
-    if (containsAny(text, ['status', 'track', 'స్థితి', 'స్టేటస్', 'स्थिति', 'स्टेटस'])) return 'status';
-    if (containsAny(text, ['list my', 'show my', 'all shipments', 'my shipments', 'my parcels', 'షిప్‌మెంట్‌ల జాబితా', 'నా పార్సెల్‌లు', 'मेरे शिपमेंट', 'मेरे पार्सल', 'सूची दिख'])) return 'overview';
-    if (containsAny(text, ['shipment', 'parcel', 'package', 'షిప్‌మెంట్', 'పార్సెల్', 'शिपमेंट', 'पार्सल'])) return 'status';
-    if (containsAny(text, ['help', 'support', 'what can you do', 'సహాయం', 'మద్దతు', 'मदद', 'सहायता'])) return 'help';
-    if (containsAny(text, ['hello', 'hi there', 'good morning', 'నమస్కారం', 'హాయ్', 'नमस्ते', 'नमस्कार'])) return 'greeting';
+    if (!isEnglishText(text)) return 'englishOnly';
+    if (containsAny(text, ['hello', 'hi there', 'good morning'])) return 'greeting';
+    if (containsAny(text, ['help', 'support', 'what can you do'])) return 'help';
+
+    const hasTrackingNumber = /\bST-[A-Z0-9]{8}\b/i.test(question || '');
+    const hasShipmentReference = hasTrackingNumber
+      || containsAny(text, ['my shipment', 'my parcel', 'my package', 'my delivery', 'my eta', 'my order', 'this shipment', 'this parcel']);
+    const asksHowItWorks = containsAny(text, [
+      'how do', 'how can', 'how does', 'how is', 'how to', 'how much', 'how long', 'what is', 'what are', 'what does', 'explain', 'why ',
+      'tell me about', 'who can', 'who is', 'what can', 'does the app', 'is there', 'can i', 'are '
+    ]);
+
+    if (containsAny(text, ['how many', 'count', 'number of shipments'])) return 'count';
+    if (containsAny(text, ['latest notification', 'latest update', 'recent update', 'unread notification', 'show my notifications'])) return 'notifications';
+
+    if (!hasShipmentReference && asksHowItWorks) {
+      if (containsAny(text, ['admin', 'administrator', 'agent', 'sender', 'receiver', 'role', 'permission'])) return 'applicationHelp:roles';
+      if (containsAny(text, ['login', 'log in', 'register', 'registration', 'sign up', 'password', 'account', 'email'])) return 'applicationHelp:accounts';
+      if (containsAny(text, ['book', 'booking', 'parcel', 'shipment', 'price', 'cost', 'payment'])) return 'applicationHelp:booking';
+      if (containsAny(text, ['estimate', 'estimated delivery', 'delivery', 'time window', 'delay', 'late', 'guarantee', 'standard', 'express', 'same day'])) return 'applicationHelp:delivery';
+      if (containsAny(text, ['gps', 'live location', 'real-time', 'checkpoint', 'route'])
+        || /\btrack(?:ing)?\b/.test(text)) return 'applicationHelp:tracking';
+      if (containsAny(text, ['notification', 'notifications', 'alert', 'update'])) return 'applicationHelp:notifications';
+      if (/\b(swifttrack|application|app)\b/.test(text)) return 'applicationHelp:appSummary';
+    }
+
+    if (containsAny(text, ['notification', 'notifications', 'latest update', 'recent update', 'alert'])) return 'notifications';
+    if (containsAny(text, ['book', 'booking', 'create a shipment', 'send a parcel'])) return 'booking';
+    if (containsAny(text, ['history', 'last event', 'tracking event'])) return 'history';
+    if (containsAny(text, ['delay', 'delayed', 'late'])) return 'delay';
+    if (containsAny(text, ['where', 'location', 'located'])) return 'location';
+    if (containsAny(text, ['when', 'eta', 'arrive', 'arrival', 'delivery date', 'deliver'])) return 'eta';
+    if (containsAny(text, ['first one', 'second one', '1st', '2nd'])) return 'status';
+    if (containsAny(text, ['status', 'track'])) return 'status';
+    if (containsAny(text, ['list my', 'show my', 'all shipments', 'my shipments', 'my parcels'])) return 'overview';
+    if (containsAny(text, ['shipment', 'parcel', 'package'])) return 'status';
+    if (containsAny(text, ['gps', 'live tracking', 'real-time', 'route checkpoint'])) return 'applicationHelp:tracking';
+    if (containsAny(text, ['admin', 'administrator', 'delivery agent', 'receiver account', 'sender account'])) return 'applicationHelp:roles';
+    if (containsAny(text, ['forgot password', 'reset password', 'register', 'registration', 'sign in', 'login'])) return 'applicationHelp:accounts';
     return 'unknown';
   }
 
@@ -215,8 +144,8 @@
     }
 
     const text = (question || '').normalize('NFKC').toLocaleLowerCase();
-    const second = containsAny(text, ['second', '2nd', 'రెండవ', 'రెండో', 'दूसरा', 'दूसरी', 'दूसरे']);
-    const first = containsAny(text, ['first', '1st', 'మొదటి', 'पहला', 'पहली']);
+    const second = containsAny(text, ['second', '2nd']);
+    const first = containsAny(text, ['first', '1st']);
     const recent = (context.recentShipmentIds || [])
       .map(id => shipments.find(item => String(item.id) === String(id)))
       .filter(Boolean);
@@ -240,23 +169,23 @@
     return { type: 'none' };
   }
 
-  function formatDate(date, language) {
-    if (!date) return language === 'en' ? 'not scheduled' : language === 'te' ? 'షెడ్యూల్ కాలేదు' : 'तय नहीं है';
-    const locale = language === 'te' ? 'te-IN' : language === 'hi' ? 'hi-IN' : 'en-US';
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(`${date}T00:00:00`));
+  function formatDate(date) {
+    if (!date) return 'not scheduled';
+    return new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(`${date}T00:00:00`));
   }
 
   function formatWindow(start, end) {
     return start && end ? `${start.slice(0, 5)}–${end.slice(0, 5)}` : '';
   }
 
-  function statusLabel(status, language) {
-    return statusLabels[language]?.[status] || (status || 'unknown').replaceAll('_', ' ').toLowerCase();
+  function statusLabel(status) {
+    return statusLabels[status] || (status || 'unknown').replaceAll('_', ' ').toLowerCase();
   }
 
   function buildReply({
     intent,
     language = 'en',
+    topic,
     shipments = [],
     selection = { type: 'none' },
     events = [],
@@ -265,39 +194,46 @@
     isSender = true
   }) {
     const nextContext = { ...context };
+    if (intent.startsWith('applicationHelp')) {
+      const helpTopic = topic || intent.split(':')[1] || 'unknown';
+      return { ...localize('en', helpTopic), context: nextContext };
+    }
+    if (intent === 'englishOnly') {
+      return { ...localize('en', 'englishOnly'), context: nextContext };
+    }
     if (intent === 'greeting' || intent === 'help' || intent === 'unknown' || intent === 'booking') {
       const key = intent === 'booking' ? (isSender ? 'bookingSender' : 'bookingReceiver') : intent;
-      return { ...localize(language, key), context: nextContext };
+      return { ...localize('en', key), context: nextContext };
     }
 
     if (intent === 'notifications') {
-      if (!notifications.length) return { ...localize(language, 'noNotifications'), context: nextContext };
+      if (!notifications.length) return { ...localize('en', 'noNotifications'), context: nextContext };
       const latest = notifications.slice().sort((a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-      return { ...localize(language, 'latestNotification', { message: latest.message }), context: nextContext };
+      return { ...localize('en', 'latestNotification', { message: latest.message }), context: nextContext };
     }
 
     if (!requiresShipments(intent)) {
-      return { ...localize(language, 'unknown'), context: nextContext };
+      return { ...localize('en', 'unknown'), context: nextContext };
     }
     if (selection.type === 'notFound') {
-      return { ...localize(language, 'notFound', { tracking: selection.tracking }), context: nextContext };
+      return { ...localize('en', 'notFound', { tracking: selection.tracking }), context: nextContext };
     }
     if (intent === 'count') {
-      return { ...localize(language, 'count', { count: shipments.length }), context: nextContext };
+      return { ...localize('en', 'count', { count: shipments.length }), context: nextContext };
     }
     if (selection.type === 'none') {
-      return { ...localize(language, 'noShipments'), context: nextContext };
+      return { ...localize('en', 'noShipments'), context: nextContext };
     }
     if (selection.type === 'ambiguous') {
-      return { ...localize(language, 'whichShipment'), context: nextContext };
+      return { ...localize('en', 'whichShipment'), context: nextContext };
     }
     if (selection.type === 'all' || intent === 'overview') {
       const listed = shipments.slice(0, 5);
       nextContext.recentShipmentIds = listed.map(item => item.id);
       return {
-        ...localize(language, 'overview', {
-          items: listed.map(item => `${item.trackingNumber}: ${statusLabel(item.status, 'en')}`)
+        ...localize('en', 'overview', {
+          items: listed.map(item => `${item.trackingNumber}: ${statusLabel(item.status)}`)
         }),
         context: nextContext
       };
@@ -306,70 +242,61 @@
     const shipment = selection.shipment;
     nextContext.activeShipmentId = shipment.id;
     const tracking = shipment.trackingNumber;
-    const status = statusLabel(shipment.status, language);
-    const statusEnglish = statusLabel(shipment.status, 'en');
-    const location = shipment.currentLocation || (language === 'te' ? 'తెలియదు' : language === 'hi' ? 'उपलब्ध नहीं' : 'not available');
-    const etaDate = formatDate(shipment.expectedDelivery, language);
+    const status = statusLabel(shipment.status);
+    const location = shipment.currentLocation || 'not available';
+    const etaDate = formatDate(shipment.expectedDelivery);
     const deliveryWindow = formatWindow(shipment.estimatedDeliveryStart, shipment.estimatedDeliveryEnd);
-    const etaSpoken = `${etaDate}${deliveryWindow ? `, ${deliveryWindow}` : ''}`;
-    const etaEnglish = shipment.expectedDelivery
-      ? `${formatDate(shipment.expectedDelivery, 'en')}${deliveryWindow ? `, ${deliveryWindow}` : ''}`
-      : 'not scheduled';
+    const eta = `${etaDate}${deliveryWindow ? `, ${deliveryWindow}` : ''}`;
 
     if (intent === 'location') {
-      return { ...localize(language, 'location', { tracking, location }), context: nextContext };
+      return { ...localize('en', 'location', { tracking, location }), context: nextContext };
     }
     if (intent === 'eta') {
-      return { ...localize(language, 'eta', { tracking, eta: etaSpoken }), text: messages.en.eta({ tracking, eta: etaEnglish }), context: nextContext };
+      return { ...localize('en', 'eta', { tracking, eta }), context: nextContext };
     }
     if (intent === 'delay') {
-      const result = localize(language, 'delay', {
-        tracking,
-        status,
-        reason: shipment.delayReason || ''
-      });
-      result.text = messages.en.delay({ tracking, status: statusEnglish, reason: shipment.delayReason || '' });
-      return { ...result, context: nextContext };
+      return {
+        ...localize('en', 'delay', { tracking, status, reason: shipment.delayReason || '' }),
+        context: nextContext
+      };
     }
     if (intent === 'history') {
-      if (!events.length) return { ...localize(language, 'noHistory', { tracking }), context: nextContext };
+      if (!events.length) return { ...localize('en', 'noHistory', { tracking }), context: nextContext };
       const latest = events.slice().sort((a, b) =>
         new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())[0];
-      const latestStatus = statusLabel(latest.status, language);
-      const latestStatusEnglish = statusLabel(latest.status, 'en');
       const latestLocation = latest.location || location;
-      const description = latest.description || '';
       const timestamp = latest.timestamp ? new Intl.DateTimeFormat(
-        languages[language]?.locale || languages.en.locale,
-        { dateStyle: 'medium', timeStyle: 'short' }
-      ).format(new Date(latest.timestamp)) : '';
-      const englishTimestamp = latest.timestamp ? new Intl.DateTimeFormat(
         languages.en.locale,
         { dateStyle: 'medium', timeStyle: 'short' }
       ).format(new Date(latest.timestamp)) : '';
-      const result = localize(language, 'history', {
-        tracking, status: latestStatus, location: latestLocation, description, timestamp
-      });
-      result.text = messages.en.history({
-        tracking, status: latestStatusEnglish, location: latestLocation, description, timestamp: englishTimestamp
-      });
-      return { ...result, context: nextContext };
+      return {
+        ...localize('en', 'history', {
+          tracking,
+          status: statusLabel(latest.status),
+          location: latestLocation,
+          description: latest.description || '',
+          timestamp
+        }),
+        context: nextContext
+      };
     }
 
-    const result = localize(language, 'status', {
-      tracking, status, location, eta: etaSpoken
-    });
-    result.text = messages.en.status({
-      tracking, status: statusEnglish, location,
-      eta: shipment.expectedDelivery ? `Estimated delivery: ${etaEnglish}.` : 'Estimated delivery is not scheduled.'
-    });
-    return { ...result, context: nextContext };
+    return {
+      ...localize('en', 'status', {
+        tracking,
+        status,
+        location,
+        eta: shipment.expectedDelivery ? `Estimated delivery: ${eta}.` : 'Estimated delivery is not scheduled.'
+      }),
+      context: nextContext
+    };
   }
 
   return {
     languages,
     buildReply,
     detectIntent,
+    isEnglishText,
     localize,
     requiresShipments,
     selectShipment

@@ -391,29 +391,10 @@
   display: none;
 }
 
-.support-chat-language[hidden],
 .support-chat-conversation[hidden] {
   display: none;
 }
 
-.support-chat-language {
-  padding: 20px;
-}
-
-.support-chat-language > p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.support-chat-language-options {
-  display: grid;
-  gap: 9px;
-  margin-top: 16px;
-}
-
-.support-chat-language-options button,
-.support-chat-language-cancel,
 .support-chat-tools button {
   padding: 9px 12px;
   border: 1px solid var(--line);
@@ -426,15 +407,9 @@
   font-weight: 700;
 }
 
-.support-chat-language-options button:hover,
-.support-chat-language-cancel:hover,
 .support-chat-tools button:hover:not(:disabled) {
   border-color: var(--blue);
   color: var(--blue);
-}
-
-.support-chat-language-cancel {
-  margin-top: 14px;
 }
 
 .support-chat-conversation {

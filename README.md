@@ -21,7 +21,7 @@ On MySQL startup, legacy enum columns for account roles, parcel types/status, an
 
 ## Local setup
 
-1. Start MySQL 8. The default JDBC URL creates the `swifttrack` database if needed.
+1. Start MySQL 8. The default JDBC URL creates the `swifttrack` database if needed and enables public-key retrieval for MySQL 8 caching SHA-2 authentication.
 2. Set database credentials in PowerShell if they differ from the defaults:
 
    ```powershell
@@ -54,7 +54,7 @@ On MySQL startup, legacy enum columns for account roles, parcel types/status, an
    mvn spring-boot:run
    ```
 
-6. Open `http://localhost:8080`.
+6. Open `http://localhost:8081`. SwiftTrack uses port 8081 because Oracle Database XE may occupy port 8080 on this machine.
 
 The app no longer inserts sample users or parcels into a new database. Set admin bootstrap credentials in the same PowerShell session used to launch the app. Database connection values remain environment-based; do not commit real credentials.
 

@@ -13,31 +13,51 @@ const shipment = {
   delayReason: null
 };
 
-test('detects shipment questions in English, Telugu, and Hindi', () => {
-  assert.equal(chatbot.detectIntent('Where is shipment ST-1234ABCD?'), 'location');
-  assert.equal(chatbot.detectIntent('నా పార్సెల్ ఎక్కడ ఉంది?'), 'location');
-  assert.equal(chatbot.detectIntent('मेरा पार्सल कहाँ है?'), 'location');
-  assert.equal(chatbot.detectIntent('मेरे शिपमेंट की स्थिति क्या है?'), 'status');
-  assert.equal(chatbot.detectIntent('నా షిప్‌మెంట్ ఎప్పుడు వస్తుంది?'), 'eta');
+test('English is the only chatbot language and non-English scripts are rejected', () => {
+  assert.deepEqual(Object.keys(chatbot.languages), ['en']);
+  assert.equal(chatbot.languages.en.locale, 'en-US');
+  assert.equal(chatbot.isEnglishText('Where is shipment ST-1234ABCD?'), true);
+  assert.equal(chatbot.detectIntent('నా పార్సెల్ ఎక్కడ ఉంది?'), 'englishOnly');
+  assert.equal(chatbot.detectIntent('मेरा पार्सल कहाँ है?'), 'englishOnly');
+
+  const reply = chatbot.buildReply({ intent: 'englishOnly' });
+  assert.match(reply.text, /Please ask your question in English/);
+  assert.equal(reply.spoken, reply.text);
 });
 
-test('returns English text with localized speech and live shipment values', () => {
-  for (const language of ['en', 'te', 'hi']) {
-    const intent = chatbot.detectIntent(language === 'te' ? 'నా పార్సెల్ ఎక్కడ ఉంది?' : 'Where is my shipment?');
-    const selection = chatbot.selectShipment('Where is my shipment?', [shipment], {}, intent);
-    const reply = chatbot.buildReply({
-      intent,
-      language,
-      shipments: [shipment],
-      selection
-    });
+test('detects English shipment questions and returns the live shipment values', () => {
+  assert.equal(chatbot.detectIntent('Where is shipment ST-1234ABCD?'), 'location');
+  assert.equal(chatbot.detectIntent('What is the status of my shipment?'), 'status');
+  assert.equal(chatbot.detectIntent('When will it arrive?'), 'eta');
 
-    assert.match(reply.text, /Hyderabad sorting centre/);
-    assert.match(reply.text, /ST-1234ABCD/);
-    assert.match(reply.spoken, /Hyderabad sorting centre/);
-    if (language !== 'en') {
-      assert.notEqual(reply.spoken, reply.text);
-    }
+  const intent = chatbot.detectIntent('Where is shipment ST-1234ABCD?');
+  const selection = chatbot.selectShipment('Where is shipment ST-1234ABCD?', [shipment], {}, intent);
+  const reply = chatbot.buildReply({ intent, shipments: [shipment], selection });
+  assert.match(reply.text, /Hyderabad sorting centre/);
+  assert.match(reply.text, /ST-1234ABCD/);
+  assert.equal(reply.spoken, reply.text);
+});
+
+test('explains common SwiftTrack account, booking, tracking, delivery, and role questions', () => {
+  const questions = [
+    ['What is SwiftTrack?', /courier booking and shipment visibility app/],
+    ['How do I reset my password?', /Forgot password/],
+    ['How do I book a parcel?', /New shipment/],
+    ['How much does shipping cost?', /120 \+ 55 per kg/],
+    ['How long does standard delivery take?', /three-day estimate/],
+    ['How does tracking work?', /does not provide live GPS tracking/],
+    ['Are delivery estimates guaranteed?', /not guarantees/],
+    ['What can a delivery agent do?', /read-only assigned-route view/],
+    ['How do notifications work?', /notifies the sender and registered receiver/]
+  ];
+
+  for (const [question, expected] of questions) {
+    const intent = chatbot.detectIntent(question);
+    assert.match(intent, /^applicationHelp:/, question);
+    const topic = intent.split(':')[1];
+    const reply = chatbot.buildReply({ intent: 'applicationHelp', topic });
+    assert.match(reply.text, expected, question);
+    assert.equal(reply.spoken, reply.text);
   }
 });
 
@@ -51,7 +71,6 @@ test('uses the active shipment for a follow-up and asks which shipment when ambi
   }, intent);
   const followUp = chatbot.buildReply({
     intent,
-    language: 'en',
     shipments: [shipment, secondShipment],
     selection: followUpSelection,
     context: { activeShipmentId: 22 }
@@ -60,52 +79,20 @@ test('uses the active shipment for a follow-up and asks which shipment when ambi
   assert.match(followUp.text, /December 12, 2026/);
 
   const ambiguous = chatbot.selectShipment(question, [shipment, secondShipment], {}, intent);
-  const clarification = chatbot.buildReply({
-    intent,
-    language: 'en',
-    shipments: [shipment, secondShipment],
-    selection: ambiguous
-  });
+  const clarification = chatbot.buildReply({ intent, shipments: [shipment, secondShipment], selection: ambiguous });
   assert.match(clarification.text, /Which shipment/);
 });
 
-test('does not invent a shipment or notification that is absent from account data', () => {
+test('does not invent shipment or notification data that is absent from account records', () => {
   const unknownTracking = chatbot.selectShipment('Where is ST-9999ZZZZ?', [shipment], {}, 'location');
   const notFound = chatbot.buildReply({
     intent: 'location',
-    language: 'en',
     shipments: [shipment],
     selection: unknownTracking
   });
   assert.match(notFound.text, /not among the shipments linked to your account/);
 
-  const noNotifications = chatbot.buildReply({
-    intent: 'notifications',
-    language: 'hi',
-    notifications: []
-  });
+  const noNotifications = chatbot.buildReply({ intent: 'notifications', notifications: [] });
   assert.match(noNotifications.text, /no notifications/i);
-  assert.match(noNotifications.spoken, /सूचना/);
-});
-
-test('keeps every visible response in English while localizing voice replies', () => {
-  const replies = [
-    chatbot.buildReply({ intent: 'greeting', language: 'te' }),
-    chatbot.buildReply({ intent: 'unknown', language: 'hi' }),
-    chatbot.buildReply({ intent: 'status', language: 'hi', shipments: [], selection: { type: 'none' } }),
-    chatbot.buildReply({ intent: 'location', language: 'te', shipments: [shipment], selection: { type: 'notFound', tracking: 'ST-9999ZZZZ' } }),
-    chatbot.buildReply({ intent: 'status', language: 'te', shipments: [shipment, { ...shipment, id: 22 }], selection: { type: 'ambiguous' } }),
-    chatbot.buildReply({
-      intent: 'notifications',
-      language: 'hi',
-      notifications: [{ message: 'Package is out for delivery', createdAt: '2026-12-10T09:00:00' }]
-    })
-  ];
-
-  for (const reply of replies) {
-    assert.match(reply.text, /^[\x00-\x7F]*$/);
-    assert.ok(reply.spoken.length > 0);
-  }
-  assert.match(replies[5].text, /Package is out for delivery/);
-  assert.match(replies[5].spoken, /सूचना/);
+  assert.equal(noNotifications.spoken, noNotifications.text);
 });
