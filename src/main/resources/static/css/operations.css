@@ -395,6 +395,37 @@
   display: none;
 }
 
+.support-chat-language-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 12px;
+}
+
+.support-chat-language-picker p {
+  flex-basis: 100%;
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.support-chat-language-picker button {
+  flex: 1;
+  padding: 8px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.support-chat-language-picker button[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
 .support-chat-tools button {
   padding: 9px 12px;
   border: 1px solid var(--line);

@@ -49,7 +49,9 @@ class RoleDashboardViewTest {
                 .andExpect(content().string(containsString("SENDER CONTROL ROOM")))
                 .andExpect(content().string(containsString("SwiftTrack assistant")))
                 .andExpect(content().string(containsString("data-chat-conversation")))
-                .andExpect(content().string(not(containsString("data-chat-language"))))
+                .andExpect(content().string(containsString("data-chat-language=\"en\"")))
+                .andExpect(content().string(containsString("data-chat-language=\"te\"")))
+                .andExpect(content().string(containsString("data-chat-language=\"hi\"")))
                 .andExpect(content().string(containsString("/js/chatbot-engine.js")))
                 .andExpect(content().string(containsString("data-chat-microphone")))
                 .andExpect(content().string(containsString("data-chat-replay")));
@@ -72,7 +74,9 @@ class RoleDashboardViewTest {
                 .andExpect(content().string(containsString("Shipments addressed to me")))
                 .andExpect(content().string(containsString("SwiftTrack assistant")))
                 .andExpect(content().string(containsString("data-chat-conversation")))
-                .andExpect(content().string(not(containsString("data-chat-language"))))
+                .andExpect(content().string(containsString("data-chat-language=\"en\"")))
+                .andExpect(content().string(containsString("data-chat-language=\"te\"")))
+                .andExpect(content().string(containsString("data-chat-language=\"hi\"")))
                 .andExpect(content().string(containsString("/js/chatbot-engine.js")))
                 .andExpect(content().string(containsString("data-chat-microphone")))
                 .andExpect(content().string(containsString("data-chat-replay")));

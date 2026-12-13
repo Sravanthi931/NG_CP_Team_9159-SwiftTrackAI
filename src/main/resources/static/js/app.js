@@ -333,21 +333,64 @@ document.addEventListener('DOMContentLoaded', () => {
   if (supportChat) {
     const panel = supportChat.querySelector('[data-chat-panel]');
     const toggle = supportChat.querySelector('[data-chat-toggle]');
+    const toggleLabel = supportChat.querySelector('[data-chat-toggle-label]');
     const close = supportChat.querySelector('[data-chat-close]');
     const conversation = supportChat.querySelector('[data-chat-conversation]');
+    const languagePicker = supportChat.querySelector('[data-chat-language-picker]');
+    const languagePrompt = supportChat.querySelector('[data-chat-language-prompt]');
+    const languageButtons = [...supportChat.querySelectorAll('[data-chat-language]')];
+    const title = supportChat.querySelector('[data-chat-title]');
+    const subtitle = supportChat.querySelector('[data-chat-subtitle]');
     const messages = supportChat.querySelector('[data-chat-messages]');
     const form = supportChat.querySelector('[data-chat-form]');
     const input = supportChat.querySelector('[data-chat-input]');
+    const inputLabel = form.querySelector('label');
+    const send = form.querySelector('button[type="submit"]');
     const microphone = supportChat.querySelector('[data-chat-microphone]');
     const replay = supportChat.querySelector('[data-chat-replay]');
     const mute = supportChat.querySelector('[data-chat-mute]');
     const engine = window.SwiftTrackChatbot;
-    const language = 'en';
+    let language = null;
     let chatContext = {};
     let lastSpokenAnswer = '';
     let muted = false;
     let recognition = null;
+    let voiceTextPending = false;
     let greeted = false;
+    let pendingSpeech = null;
+    let voiceWaitTimer = null;
+    let voiceChangedHandler = null;
+    const voiceWarnings = new Set();
+
+    function localized(key) {
+      return engine.localize(language || 'en', key).text;
+    }
+
+    function updateChatLanguage() {
+      title.textContent = localized('assistantTitle');
+      subtitle.textContent = localized('assistantSubtitle');
+      panel.setAttribute('aria-label', localized('assistantTitle'));
+      close.setAttribute('aria-label', localized('closeChat'));
+      toggleLabel.textContent = localized('helpButton');
+      languagePicker.setAttribute('aria-label', localized('chooseLanguage'));
+      languagePrompt.textContent = localized('chooseLanguage');
+      languageButtons.forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.chatLanguage === language));
+      });
+      microphone.textContent = localized('mic');
+      microphone.setAttribute('aria-label', localized('speakQuestion'));
+      replay.textContent = localized('replay');
+      replay.setAttribute('aria-label', localized('replayAnswer'));
+      mute.textContent = muted ? localized('unmute') : localized('mute');
+      mute.setAttribute('aria-label', muted ? localized('unmuteAnswers') : localized('muteAnswers'));
+      inputLabel.textContent = localized('messageLabel');
+      input.placeholder = localized('placeholder');
+      send.textContent = localized('send');
+      send.setAttribute('aria-label', localized('send'));
+      if (!language) {
+        languagePrompt.textContent = 'Choose a language to start chatting. / చాట్ ప్రారంభించడానికి భాషను ఎంచుకోండి. / चैट शुरू करने के लिए भाषा चुनें।';
+      }
+    }
 
     function appendChatMessage(message, sender) {
       const bubble = document.createElement('p');
@@ -357,30 +400,93 @@ document.addEventListener('DOMContentLoaded', () => {
       messages.scrollTop = messages.scrollHeight;
     }
 
-    function speakAnswer(text) {
-      lastSpokenAnswer = text;
-      replay.disabled = !text;
-      if (muted || !text || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-        return;
+    function clearPendingSpeech() {
+      if (voiceWaitTimer !== null) {
+        window.clearTimeout(voiceWaitTimer);
+        voiceWaitTimer = null;
       }
+      if (voiceChangedHandler && 'speechSynthesis' in window) {
+        window.speechSynthesis.removeEventListener('voiceschanged', voiceChangedHandler);
+        voiceChangedHandler = null;
+      }
+      pendingSpeech = null;
+    }
 
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = engine.languages[language].locale;
+    function matchingVoice(locale) {
       const voices = window.speechSynthesis.getVoices();
-      const languagePrefix = utterance.lang.toLowerCase().split('-')[0];
-      const voice = voices.find(item => item.lang.toLowerCase() === utterance.lang.toLowerCase())
-        || voices.find(item => item.lang.toLowerCase().startsWith(`${languagePrefix}-`));
-      if (voice) {
-        utterance.voice = voice;
-      }
+      const normalizedLocale = locale.toLowerCase();
+      const languagePrefix = normalizedLocale.split('-')[0];
+      const getVoiceLocale = voice => voice.lang.toLowerCase().replaceAll('_', '-');
+      return voices.find(voice => getVoiceLocale(voice) === normalizedLocale)
+        || voices.find(voice => getVoiceLocale(voice) === languagePrefix
+          || getVoiceLocale(voice).startsWith(`${languagePrefix}-`));
+    }
+
+    function showMissingVoice(selectedLanguage) {
+      if (voiceWarnings.has(selectedLanguage)) return;
+      voiceWarnings.add(selectedLanguage);
+      appendChatMessage(engine.localize(selectedLanguage, 'noVoice').text, 'bot');
+    }
+
+    function speakWithVoice(text, selectedLanguage, voice) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = engine.languages[selectedLanguage].locale;
+      utterance.voice = voice;
+      utterance.onerror = event => {
+        if (event.error !== 'canceled' && event.error !== 'interrupted') {
+          showMissingVoice(selectedLanguage);
+        }
+      };
+      voiceWarnings.delete(selectedLanguage);
+      window.speechSynthesis.resume();
       window.speechSynthesis.speak(utterance);
     }
 
-    function appendBotReply(reply, shouldSpeak) {
+    function speakAnswer(text, selectedLanguage = language) {
+      lastSpokenAnswer = text;
+      replay.disabled = !text;
+      if (muted || !text) return;
+      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+        appendChatMessage(localized('speechUnavailable'), 'bot');
+        return;
+      }
+
+      clearPendingSpeech();
+      window.speechSynthesis.cancel();
+      const locale = engine.languages[selectedLanguage].locale;
+      const voice = matchingVoice(locale);
+      if (voice) {
+        speakWithVoice(text, selectedLanguage, voice);
+        return;
+      }
+
+      pendingSpeech = { text, language: selectedLanguage };
+      voiceChangedHandler = () => {
+        if (!pendingSpeech) return;
+        const voice = matchingVoice(engine.languages[pendingSpeech.language].locale);
+        if (!voice) return;
+        const pending = pendingSpeech;
+        clearPendingSpeech();
+        speakWithVoice(pending.text, pending.language, voice);
+      };
+      window.speechSynthesis.addEventListener('voiceschanged', voiceChangedHandler);
+      voiceWaitTimer = window.setTimeout(() => {
+        const pending = pendingSpeech;
+        clearPendingSpeech();
+        if (!pending) return;
+        const lateVoice = matchingVoice(engine.languages[pending.language].locale);
+        if (lateVoice) {
+          speakWithVoice(pending.text, pending.language, lateVoice);
+        } else {
+          showMissingVoice(pending.language);
+        }
+      }, 5000);
+    }
+
+    function appendBotReply(reply, shouldSpeak, selectedLanguage = language) {
       appendChatMessage(reply.text, 'bot');
       if (shouldSpeak !== false) {
-        speakAnswer(reply.spoken);
+        speakAnswer(reply.spoken, selectedLanguage);
       }
     }
 
@@ -388,17 +494,15 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       if (open) {
-        conversation.hidden = false;
-        if (!greeted) {
-          appendBotReply(engine.buildReply({ intent: 'greeting' }));
-          greeted = true;
-        }
-        input.focus();
+        languagePicker.hidden = false;
+        conversation.hidden = !language;
+        (language ? input : languageButtons[0]).focus();
       } else {
         if (recognition) {
           recognition.stop();
           recognition = null;
         }
+        clearPendingSpeech();
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
@@ -406,8 +510,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    async function answerChat(question) {
-      const intent = engine.detectIntent(question);
+    async function answerChat(question, selectedLanguage) {
+      const intent = engine.detectIntent(question, selectedLanguage);
       let shipments = [];
       let selection = { type: 'none' };
       let events = [];
@@ -430,11 +534,36 @@ document.addEventListener('DOMContentLoaded', () => {
         events,
         notifications,
         context: chatContext,
-        isSender: Boolean(document.querySelector('.dashboard-head .btn[href="/booking"]'))
+        isSender: Boolean(document.querySelector('.dashboard-head .btn[href="/booking"]')),
+        language: selectedLanguage
       });
       chatContext = reply.context;
       return reply;
     }
+
+    languageButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const selectedLanguage = button.dataset.chatLanguage;
+        const changed = language !== null && language !== selectedLanguage;
+        if (changed) {
+          if (recognition) recognition.stop();
+          clearPendingSpeech();
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          lastSpokenAnswer = '';
+          replay.disabled = true;
+        }
+        language = selectedLanguage;
+        updateChatLanguage();
+        conversation.hidden = false;
+        input.focus();
+        if (changed) {
+          appendBotReply(engine.localize(language, 'languageChanged'));
+        } else if (!greeted) {
+          appendBotReply(engine.buildReply({ intent: 'greeting', language }));
+          greeted = true;
+        }
+      });
+    });
 
     toggle.addEventListener('click', () => toggleChat(panel.hidden));
     close.addEventListener('click', () => toggleChat(false));
@@ -449,19 +578,35 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       recognition = new SpeechRecognition();
       recognition.lang = engine.languages[language].locale;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
+      const existingText = input.value.trim();
+      let finalTranscript = '';
       recognition.onresult = event => {
-        input.value = event.results[0][0].transcript;
-        form.requestSubmit();
+        let interimTranscript = '';
+        for (let index = event.resultIndex; index < event.results.length; index += 1) {
+          const transcript = event.results[index][0].transcript.trim();
+          if (event.results[index].isFinal) {
+            finalTranscript = [finalTranscript, transcript].filter(Boolean).join(' ');
+          } else {
+            interimTranscript = [interimTranscript, transcript].filter(Boolean).join(' ');
+          }
+        }
+        const recognizedText = [finalTranscript, interimTranscript].filter(Boolean).join(' ');
+        input.value = [existingText, recognizedText].filter(Boolean).join(' ');
+        voiceTextPending = Boolean(recognizedText);
       };
-      recognition.onerror = () => appendBotReply(engine.localize(language, 'micFailed'));
+      recognition.onerror = event => appendBotReply(engine.localize(
+        language,
+        event.error === 'language-not-supported' ? 'speechLanguageUnsupported' : 'micFailed'
+      ));
       recognition.onend = () => {
         recognition = null;
         microphone.disabled = false;
       };
       microphone.disabled = true;
       try {
+        input.focus();
         recognition.start();
       } catch (error) {
         recognition = null;
@@ -471,33 +616,57 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
     replay.addEventListener('click', () => speakAnswer(lastSpokenAnswer));
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && voiceTextPending) {
+        event.preventDefault();
+      }
+    });
     mute.addEventListener('click', () => {
       muted = !muted;
       mute.setAttribute('aria-pressed', String(muted));
-      mute.setAttribute('aria-label', muted ? 'Unmute spoken answers' : 'Mute spoken answers');
-      mute.textContent = muted ? 'Unmute' : 'Mute';
+      updateChatLanguage();
       if (muted && 'speechSynthesis' in window) {
+        clearPendingSpeech();
         window.speechSynthesis.cancel();
       }
+      appendBotReply(engine.localize(language, muted ? 'speechMuted' : 'speechUnmuted'), false);
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (!language) {
+        appendChatMessage(
+          'Choose a language to start chatting. / చాట్ ప్రారంభించడానికి ఒక భాషను ఎంచుకోండి. / चैट शुरू करने के लिए एक भाषा चुनें।',
+          'bot'
+        );
+        return;
+      }
       const question = input.value.trim();
       if (!question) {
         return;
       }
-      if (!engine.isEnglishText(question)) {
+      const selectedLanguage = language;
+      if (!engine.isLanguageText(question, selectedLanguage)) {
         input.value = '';
-        appendBotReply(engine.buildReply({ intent: 'englishOnly' }));
+        voiceTextPending = false;
+        appendBotReply(engine.buildReply({ intent: 'languageMismatch', language: selectedLanguage }));
         return;
+      }
+      if (recognition) {
+        recognition.abort();
+        recognition = null;
+        microphone.disabled = false;
       }
       appendChatMessage(question, 'user');
       input.value = '';
+      voiceTextPending = false;
+      send.disabled = true;
       try {
-        appendBotReply(await answerChat(question));
+        appendBotReply(await answerChat(question, selectedLanguage), true, selectedLanguage);
       } catch (error) {
         console.error('Support chat could not load shipment information.', error);
-        appendBotReply(engine.localize(language, 'unavailable'));
+        appendBotReply(engine.localize(selectedLanguage, 'unavailable'), true, selectedLanguage);
+      } finally {
+        send.disabled = false;
       }
     });
   }

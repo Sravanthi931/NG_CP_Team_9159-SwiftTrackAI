@@ -58,10 +58,17 @@
              aria-label="SwiftTrack help chat">
         <div class="support-chat-heading">
             <div>
-                <b>SwiftTrack assistant</b>
-                <small>Shipment and account help</small>
+                <b data-chat-title>SwiftTrack assistant</b>
+                <small data-chat-subtitle>Shipment and account help</small>
             </div>
             <button type="button" class="support-chat-close" data-chat-close aria-label="Close chat">×</button>
+        </div>
+        <div class="support-chat-language-picker" data-chat-language-picker role="group"
+             aria-label="Choose your language">
+            <p data-chat-language-prompt>Choose a language to start chatting. / చాట్ ప్రారంభించడానికి భాషను ఎంచుకోండి. / चैट शुरू करने के लिए भाषा चुनें।</p>
+            <button type="button" data-chat-language="en">English</button>
+            <button type="button" data-chat-language="te">తెలుగు</button>
+            <button type="button" data-chat-language="hi">हिंदी</button>
         </div>
         <div class="support-chat-conversation" data-chat-conversation hidden>
             <div class="support-chat-messages" data-chat-messages aria-live="polite"></div>
@@ -80,7 +87,7 @@
     </section>
     <button type="button" class="support-chat-toggle" data-chat-toggle
             aria-controls="support-chat-panel" aria-expanded="false">
-        <span aria-hidden="true">✦</span> Help
+        <span aria-hidden="true">✦</span> <span data-chat-toggle-label>Help</span>
     </button>
 </div>
 </body>
